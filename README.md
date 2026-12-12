@@ -188,7 +188,6 @@ ad-maker preview examples/layout-tour.yaml      # every layout once, on a fictio
 
 - `examples/layout-tour.yaml`: all 13 layouts, 16:9 / 9:16 / 1:1.
 - `examples/saas-feature.yaml`, `examples/product-launch.yaml`: short generic spots.
-- `examples/portwhizz-smart-planner/`: a real logistics product, every number taken from its codebase and tests.
 
 ## Development
 
