@@ -93,7 +93,15 @@ def encode_aspect(
                 device_scale_factor=1,
             )
             page.goto(url, wait_until="domcontentloaded")
-            page.evaluate("([a]) => { window.__setAspect(a); window.__boot && window.__boot(window.AD_CONFIG); }", [mode])
+            try:
+                page.evaluate("() => document.fonts && document.fonts.ready")
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
+            page.evaluate(
+                "([a]) => { window.__setAspect(a); window.__boot && window.__boot(window.AD_CONFIG); }",
+                [mode],
+            )
             page.evaluate("() => window.__setTime(1,0,1)")
             page.screenshot(type="jpeg", quality=85)
             assert ffmpeg.stdin is not None

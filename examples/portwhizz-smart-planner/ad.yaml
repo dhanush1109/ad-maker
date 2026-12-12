@@ -1,16 +1,24 @@
-# Example: PortWhizz Smart Planner explainer (one of many possible ads)
+# PortWhizz Smart Planner — styled like the live Trade Control Tower frontend
 name: portwhizz-smart-planner
 
 brand:
   name: PortWhizz
   product: Smart Planner
   url: portwhizz.web.app
+  theme: control-tower
   colors:
-    bg: "#0B1220"
-    accent: "#38BDF8"
-    success: "#10B981"
-    warning: "#F59E0B"
-    danger: "#EF4444"
+    bg: "#FAF7F1"
+    bg2: "#F1E9DA"
+    card: "#FFFFFF"
+    border: "#DFD3BC"
+    text: "#1F2A44"
+    muted: "#5C6478"
+    accent: "#0EA5E9"
+    gold: "#C6A75E"
+    navy: "#1F2A44"
+    success: "#166534"
+    warning: "#B4491F"
+    danger: "#B91C1C"
 
 voice:
   id: en-IN-PrabhatNeural
@@ -23,9 +31,9 @@ scenes:
   - id: intake
     layout: hero
     progress_label: Intake
-    title: 1 × 40HC Container
-    subtitle: Export Order · Tue, Dec 8
-    caption: No Ship-By date? Smart Planner finds the earliest safe plan automatically.
+    title: Smart Planner — Safe Completion Advisor
+    subtitle: Export order · 1 × 40HC · Tue, Dec 8
+    caption: No ship-by date? Smart Planner builds the earliest safe plan automatically.
     voiceover: >
       When an export order lands on PortWhizz — like a 40-foot container from Chakan,
       Pune to Jebel Ali — Smart Planner checks the client's deadline immediately.
@@ -33,44 +41,48 @@ scenes:
     items:
       - title: Route
         body: Chakan, Pune → JNPT (INNSA) → Jebel Ali (AEJEA)
-      - title: Client Ship-By
-        body: Not Specified
-        badge: Not Specified
+        tone: accent
+      - title: Ship by
+        body: Not specified
+        badge: Optional
         tone: warning
-      - title: No date given?
-        body: Smart Planner finds earliest safe date automatically
+      - title: Promise
+        body: Earliest safe sailing with full buffer
         badge: Active
         tone: success
 
   - id: distance
     layout: steps
     progress_label: Distance
-    title: Real truck distance + 36h buffer
-    caption: Real truck km + stuffing + customs + 36h buffer = 5.0 days before cut-off.
+    title: Empty + loaded km · 36h buffer · Real distance
+    subtitle: Measured road hours — not a flat 24h guess
+    caption: "Empty 115 km + Loaded 145 km · 36h buffer · 5.0 days before cut-off"
     voiceover: >
       Instead of guessing a flat 24 hours, PortWhizz measures actual truck driving distance —
       115 kilometers empty to Chakan and 145 kilometers loaded to JNPT — adds stuffing, customs,
       and a mandatory 36-hour delay buffer. So even a one-to-two-day hiccup won't miss the ship.
       Total safe time needed: five days before cut-off.
     items:
-      - title: 115 km empty
-        body: Panvel Yard → Chakan Factory (~4h + gate-out)
+      - title: Empty 115 km
+        body: Panvel yard → Chakan factory
+        badge: Real distance
         tone: accent
-      - title: 145 km loaded
-        body: Chakan → JNPT (+ SB / LEO / e-VGM & queue)
+      - title: Loaded 145 km
+        body: Chakan → JNPT · SB / LEO / e-VGM
+        badge: Ground ops
         tone: accent
-      - title: 5.0 days minimum
-        body: 3.5 days ground ops + 1.5 days (36h) delay buffer
+      - title: Safe start window
+        body: 3.5 days ops + 1.5 days buffer = 5.0 days
         badge: Earliest safe Dec 13–14
         tone: success
 
   - id: vessels
     layout: cards
     progress_label: Live Ships
-    title: Live Sailings · INNSA → AEJEA
-    subtitle: Real bookable vessels only
-    caption: "Live vessels only — Vessel A impossible · B recommended · C safe backup."
-    footer_note: "Est. Cut-Off (ETD - 48h) auto-recalculates when real carrier cut-offs are entered."
+    title: Sailing safety check
+    subtitle: Live freight · feasible first
+    caption: "Too Tight stamped out · Recommended clears the 36h buffer · Safe backup ready"
+    footer_note: "Est. cut-off (ETD - 48h) recalculates when real carrier cut-offs are entered."
     voiceover: >
       Ships don't sail every day. Smart Planner checks only real, available sailings live from the market.
       Vessel A on December 12 is impossible — three days too tight. Vessel B on December 16 is the
@@ -78,22 +90,23 @@ scenes:
       December 20 as a safe backup.
     items:
       - title: Vessel A · ETD Sat, Dec 12
-        body: Est. CY Cut-Off Thu, Dec 10
-        stamp: NOT POSSIBLE · Short by 3 days
+        body: "Est. CY cut-off Thu, Dec 10"
+        stamp: "Too Tight (-72h)"
         tone: danger
       - title: Vessel B · ETD Wed, Dec 16
-        body: Est. CY Cut-Off Mon, Dec 14
-        badge: RECOMMENDED · Clears distance + 36h buffer
+        body: "Est. CY cut-off Mon, Dec 14"
+        badge: "Recommended · +36h buffer"
         tone: success
       - title: Vessel C · ETD Sun, Dec 20
-        body: Est. CY Cut-Off Fri, Dec 18
-        badge: SAFE BACKUP · Extra cushion
+        body: "Est. CY cut-off Fri, Dec 18"
+        badge: "Safe (+extra cushion)"
         tone: accent
 
   - id: schedule
     layout: timeline
     progress_label: Loading Plan
-    title: Vessel B · CY Cut-Off Mon, Dec 14
+    title: "Recommended cargo loading: Thu, Dec 10"
+    subtitle: Safe dates for your booked sailing
     caption: Day-by-day plan + timely reminders before every deadline and task.
     voiceover: >
       Working backward from Vessel B's December 14 cut-off, PortWhizz builds an exact day-by-day calendar:
@@ -103,23 +116,27 @@ scenes:
     items:
       - title: Sat Dec 12 → Mon Dec 14
         body: 36h built-in delay buffer
-        badge: Buffer
+        badge: Safe · +36h buffer
         tone: success
       - title: Sat, Dec 12
         body: Target port gate-in (JNPT)
+        badge: Gate-in by
       - title: Fri, Dec 11
-        body: Loaded truck dispatch (145 km) + SB / LEO / e-VGM
-      - title: Thu, Dec 10
-        body: Load at Chakan Factory
-        badge: RECOMMENDED CARGO LOADING DATE
+        body: Loaded dispatch + SB / LEO / e-VGM
+        badge: Hard deadline
         tone: warning
+      - title: Thu, Dec 10
+        body: Load cargo at Chakan factory
+        badge: Load cargo by
+        tone: gold
       - title: Wed, Dec 9
-        body: Confirm booking, issue DO & empty pickup (115 km)
+        body: Confirm booking · issue DO · empty pickup
+        badge: Booking / DO
 
   - id: sync
     layout: split
     progress_label: Live vs Custom
-    caption: Live Freight syncs CHA · Transporter · Shipper — with timed task & cut-off reminders.
+    caption: Live freight syncs CHA · Transporter · Shipper — Custom Freight is flagged in amber.
     voiceover: >
       When the forwarder books Vessel B from the live list, PortWhizz tags it as Live Freight and syncs the
       schedule across CHA, transporter, and shipper instantly — with timed reminders so each person knows what
@@ -127,33 +144,47 @@ scenes:
       manual date like December 13, PortWhizz flags it as Custom Freight and warns immediately if it risks
       the cut-off.
     left:
-      badge: Path A · Live Vessel B
-      title: Live Freight
-      body: Schedule synced + timely reminders
+      badge: Live freight · recommended sailing
+      title: Synced milestones
+      body: CHA, transporter, and shipper see the same safe dates
       bullets:
+        - "Reminders: 24h sent · next at 12h"
         - "CHA — SB / LEO / e-VGM due Fri, Dec 11"
-        - "Transporter — Empty pickup Wed · Loaded haul Fri"
-        - "Shipper — Cargo loading Thu · Cut-off Mon"
+        - "Shipper — Load cargo by Thu, Dec 10"
     right:
-      badge: Path B · Manual Dec 13
-      title: Custom Freight
-      body: Manually entered — not selected from live freights
+      badge: Custom Freight warning
+      title: "Custom Freight — Manually entered by Forwarder (not selected from available live freights)"
+      body: Typed sailing breaks the safety model
       bullets:
         - "Breaks 36h safety buffer"
-        - "High rollover risk"
+        - "Rollover risk · Review & Confirm Replan"
+
+  - id: buffer
+    layout: bullets
+    progress_label: Live Buffer
+    title: Live buffer
+    subtitle: On track · Buffer burning · Rollover risk
+    caption: Traffic-light buffer meter — replan before the cut-off is missed.
+    voiceover: >
+      The live buffer meter stays green when you are on track, turns amber as the buffer burns,
+      and goes rose on rollover risk — so the desk can review and confirm a replan before the sailing is lost.
+    bullets:
+      - "On track · +36h"
+      - "Projected gate-in vs carrier cut-off"
+      - "Review & Confirm Replan when risk appears"
 
   - id: outro
     layout: outro
-    progress_label: Summary
+    progress_label: CTA
     title: PortWhizz Smart Planner
     subtitle: portwhizz.web.app
-    caption: Real distance · 36h buffer · Live vessels · Timely reminders · Full accountability.
+    caption: Real distance · 36h buffer · Live freights · Timely reminders · Full accountability.
     voiceover: >
       Real truck distance, real ships, built-in buffers, timely reminders for every stakeholder,
       and zero hidden overrides. That's Smart Planning on PortWhizz.
     bullets:
-      - Real Truck Distance
-      - 36h Delay Buffer
-      - Live Vessels Only
-      - Timely Deadline & Task Reminders
-      - Full Custom-Freight Accountability
+      - Real truck distance
+      - 36h delay buffer
+      - Live freights only
+      - Timely deadline reminders
+      - Custom Freight accountability

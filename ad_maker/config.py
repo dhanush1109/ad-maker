@@ -25,15 +25,18 @@ ALLOWED_LAYOUTS = {
 
 @dataclass
 class Colors:
-    bg: str = "#0B1220"
-    card: str = "rgba(15, 23, 42, 0.88)"
-    border: str = "rgba(148, 163, 184, 0.2)"
-    text: str = "#F8FAFC"
-    muted: str = "#94A3B8"
-    accent: str = "#38BDF8"
-    success: str = "#10B981"
-    warning: str = "#F59E0B"
-    danger: str = "#EF4444"
+    bg: str = "#FAF7F1"
+    bg2: str = "#F1E9DA"
+    card: str = "#FFFFFF"
+    border: str = "#DFD3BC"
+    text: str = "#1F2A44"
+    muted: str = "#5C6478"
+    accent: str = "#0EA5E9"
+    gold: str = "#C6A75E"
+    navy: str = "#1F2A44"
+    success: str = "#166534"
+    warning: str = "#B4491F"
+    danger: str = "#B91C1C"
 
 
 @dataclass
@@ -42,6 +45,7 @@ class Brand:
     product: str = ""
     url: str = ""
     pill: str = ""  # top-left chrome text; defaults to "name · product"
+    theme: str = "control-tower"  # control-tower (light) | dark
     colors: Colors = field(default_factory=Colors)
 
     def chrome_label(self) -> str:
@@ -181,6 +185,7 @@ def load_config(path: str | Path) -> AdConfig:
             product=str(brand_raw.get("product", "")),
             url=str(brand_raw.get("url", "")),
             pill=str(brand_raw.get("pill", "")),
+            theme=str(brand_raw.get("theme") or data.get("theme") or "control-tower"),
             colors=_colors(brand_raw.get("colors")),
         ),
         scenes=[_scene(s, i) for i, s in enumerate(scenes_raw)],
