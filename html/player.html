@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PortWhizz Smart Planner</title>
+<style>
+  :root {
+    --bg: #0B1220;
+    --card: rgba(15, 23, 42, 0.88);
+    --border: rgba(148, 163, 184, 0.2);
+    --white: #F8FAFC;
+    --muted: #94A3B8;
+    --emerald: #10B981;
+    --gold: #F59E0B;
+    --rose: #EF4444;
+    --sky: #38BDF8;
+    --pad: 36px;
+    --body: 22px;
+    --title: 34px;
+    --caption: 26px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  body.portrait {
+    --pad: 22px;
+    --body: 26px;
+    --title: 34px;
+    --caption: 26px;
+  }
+  body.portrait .chrome-top { top: 12px; gap: 10px; flex-wrap: wrap; }
+  body.portrait .brand-pill { font-size: 14px; padding: 8px 12px; }
+  body.portrait .scene { top: 96px; bottom: 108px; gap: 10px; }
+  body.portrait .caption-bar { bottom: 14px; min-height: 64px; padding: 12px 14px; font-size: 24px; }
+  body.portrait .card { padding: 12px 14px; border-radius: 14px; }
+  body.portrait #s4 .timeline { gap: 7px; }
+  body.portrait #s4 .tl-item { padding: 10px 12px; }
+  body.portrait #s4 .tl-date { min-width: 140px; font-size: 22px; }
+  body.portrait #s4 .badge { font-size: 20px; padding: 6px 10px; white-space: normal; line-height: 1.25; }
+  body.portrait #s3 .vessel { padding: 12px 14px; }
+  body.portrait #s3 .stamp { font-size: 20px; padding: 6px 10px; white-space: normal; text-align: center; max-width: 92%; }
+  body.portrait #s2 svg { height: 200px; }
+  body.portrait #s6 .h1 { font-size: 42px !important; }
+  body.portrait #s5 .h1 { font-size: 24px !important; }
+  body.portrait #s5 .badge { font-size: 18px; padding: 6px 10px; }
+  body.portrait #s5 #reminders .badge { font-size: 17px; }
+  body.portrait #s6 .check { font-size: 22px; padding: 10px 14px; }
+  #stage {
+    position: relative;
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(ellipse 70% 55% at 18% 12%, rgba(56,189,248,0.14), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, rgba(99,102,241,0.16), transparent 50%),
+      var(--bg);
+    overflow: hidden;
+  }
+  #stage::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .chrome-top {
+    position: absolute; top: 18px; left: var(--pad); right: var(--pad);
+    z-index: 40; display: flex; align-items: center; gap: 18px;
+  }
+  .brand-pill {
+    flex: 0 0 auto;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(15,23,42,0.85);
+    border: 1px solid var(--border);
+    font-size: 16px; font-weight: 650; letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .progress {
+    flex: 1; display: flex; gap: 6px; align-items: stretch;
+  }
+  .progress .step {
+    flex: 1; min-width: 0;
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: rgba(15,23,42,0.55);
+    border: 1px solid transparent;
+    text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    opacity: 0.55; transition: opacity 0.2s, border-color 0.2s, color 0.2s;
+  }
+  body.portrait .progress .step { font-size: 11px; padding: 7px 4px; }
+  .progress .step.active {
+    opacity: 1; color: var(--white);
+    border-color: rgba(56,189,248,0.45);
+    background: rgba(30,41,59,0.95);
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.15);
+  }
+  .progress .step.done { opacity: 0.85; color: var(--emerald); }
+  .caption-bar {
+    position: absolute; left: var(--pad); right: var(--pad); bottom: 22px;
+    z-index: 40;
+    padding: 16px 22px;
+    border-radius: 14px;
+    background: rgba(2,6,23,0.78);
+    border: 1px solid rgba(148,163,184,0.25);
+    backdrop-filter: blur(8px);
+    font-size: var(--caption); font-weight: 650; line-height: 1.3;
+    text-align: center; color: var(--white);
+    min-height: 72px; display: flex; align-items: center; justify-content: center;
+  }
+  .scene {
+    position: absolute;
+    top: 78px; left: var(--pad); right: var(--pad); bottom: 118px;
+    opacity: 0; pointer-events: none;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .scene.on { opacity: 1; pointer-events: auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  }
+  .h1 { font-size: var(--title); font-weight: 800; letter-spacing: -0.02em; }
+  .sub { font-size: var(--body); color: var(--muted); font-weight: 500; }
+  .row { display: flex; gap: 14px; align-items: stretch; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  body.portrait .row { flex-direction: column; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    font-size: calc(var(--body) - 2px); font-weight: 700;
+    border: 1px solid var(--border); background: rgba(15,23,42,0.7);
+  }
+  .badge.emerald { color: var(--emerald); border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
+  .badge.gold { color: var(--gold); border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.12); }
+  .badge.rose { color: var(--rose); border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12); }
+  .badge.sky { color: var(--sky); border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.12); }
+  .muted-label { color: var(--muted); font-size: calc(var(--body) - 4px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .value { font-size: var(--body); font-weight: 700; margin-top: 4px; }
+  .pulse { animation: none; }
+  .anim { will-change: transform, opacity; }
+
+  /* Scene 1 */
+  #s1 .order-card { transform: translateX(-40px); opacity: 0; }
+  #s1 .pill { transform: translateY(16px); opacity: 0; }
+  #s1 .pill.active-glow {
+    border-color: rgba(16,185,129,0.55);
+    box-shadow: 0 0 24px rgba(16,185,129,0.25);
+  }
+  #s1 .shipby { transition: box-shadow 0.2s; }
+
+  /* Scene 2 */
+  #s2 .map-card { min-height: 0; flex: 1; }
+  #s2 svg { width: 100%; height: 220px; }
+  body.portrait #s2 svg { height: 260px; }
+  #s2 .road { stroke-dasharray: 600; stroke-dashoffset: 600; }
+  #s2 .km-badge { opacity: 0; transform: scale(0.8); }
+  #s2 .bar-seg { transform-origin: left center; transform: scaleX(0); }
+  #s2 .buffer-block { opacity: 0; transform: translateY(10px); }
+  #s2 .total-callout { opacity: 0; transform: translateX(12px); }
+
+  /* Scene 3 */
+  #s3 .vessels { display: flex; gap: 14px; flex: 1; }
+  body.portrait #s3 .vessels { flex-direction: column; }
+  #s3 .vessel { flex: 1; position: relative; opacity: 0; transform: translateY(24px); overflow: hidden; }
+  #s3 .stamp {
+    position: absolute; top: 42%; left: 50%;
+    transform: translate(-50%,-50%) rotate(-18deg) scale(1.4);
+    opacity: 0;
+    font-size: calc(var(--body) + 2px); font-weight: 900;
+    color: var(--rose); border: 3px solid var(--rose);
+    padding: 8px 14px; border-radius: 8px; background: rgba(239,68,68,0.12);
+    white-space: nowrap; letter-spacing: 0.02em;
+  }
+  #s3 .vessel.rec { box-shadow: 0 0 0 2px rgba(16,185,129,0.55), 0 0 28px rgba(16,185,129,0.25); }
+  #s3 .note { font-size: calc(var(--body) - 4px); color: var(--muted); }
+
+  /* Scene 4 */
+  #s4 .timeline { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+  #s4 .tl-item {
+    display: flex; gap: 14px; align-items: center;
+    opacity: 0; transform: translateX(30px);
+  }
+  body.portrait #s4 .tl-item { transform: translateY(18px); }
+  #s4 .tl-date {
+    min-width: 210px; font-weight: 800; font-size: var(--body);
+  }
+  body.portrait #s4 .tl-date { min-width: 160px; }
+  #s4 .tl-body { flex: 1; }
+  #s4 .hero-load {
+    border-color: rgba(245,158,11,0.55);
+    background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.16));
+  }
+  #s4 .anchor { align-self: flex-end; }
+
+  /* Scene 5 */
+  #s5 .split { display: flex; gap: 16px; flex: 1; }
+  body.portrait #s5 .split { flex-direction: column; }
+  #s5 .path { flex: 1; opacity: 0; transform: translateY(18px); }
+  #s5 .roles { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  #s5 .role {
+    padding: 10px 14px; border-radius: 12px;
+    border: 1px solid rgba(16,185,129,0.35);
+    background: rgba(16,185,129,0.1);
+    font-weight: 700; font-size: calc(var(--body) - 2px);
+  }
+  #s5 .sync-ring {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--emerald); box-shadow: 0 0 0 0 rgba(16,185,129,0.5);
+  }
+  #s5 .warn-flash { opacity: 1; }
+
+  /* Scene 6 */
+  #s6 { align-items: center; justify-content: center; text-align: center; }
+  #s6 .checks { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; max-width: 980px; }
+  body.portrait #s6 .checks { flex-direction: column; align-items: stretch; }
+  #s6 .check {
+    opacity: 0; transform: translateY(12px);
+    padding: 14px 18px; border-radius: 999px;
+    border: 1px solid rgba(16,185,129,0.4);
+    background: rgba(16,185,129,0.1);
+    font-size: var(--body); font-weight: 700;
+  }
+  #s6 .url { margin-top: 28px; color: var(--sky); font-size: calc(var(--body) + 4px); font-weight: 700; opacity: 0; }
+  #s6 .logo { opacity: 0; transform: scale(0.92); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="chrome-top">
+    <div class="brand-pill">PortWhizz · Smart Planner</div>
+    <div class="progress" id="progress">
+      <div class="step" data-i="1">01 Intake</div>
+      <div class="step" data-i="2">02 Distance</div>
+      <div class="step" data-i="3">03 Live Ships</div>
+      <div class="step" data-i="4">04 Loading Plan</div>
+      <div class="step" data-i="5">05 Live vs Custom</div>
+      <div class="step" data-i="6">06 Summary</div>
+    </div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <section class="scene" id="s1">
+    <div class="card order-card anim" id="s1-card">
+      <div class="muted-label">Export Order</div>
+      <div class="h1" style="margin-top:8px;">1 × 40HC Container</div>
+      <div class="row" style="margin-top:18px;">
+        <div style="flex:1"><div class="muted-label">Order Date</div><div class="value">Tue, Dec 8</div></div>
+        <div style="flex:2"><div class="muted-label">Route</div><div class="value">Chakan, Pune → JNPT (INNSA) → Jebel Ali (AEJEA)</div></div>
+        <div style="flex:1">
+          <div class="muted-label">Client Ship-By</div>
+          <div class="badge gold shipby" id="s1-shipby" style="margin-top:6px;">Not Specified</div>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="margin-top:8px;">
+      <div class="card pill anim" id="s1-p1">
+        <div class="sub">Client gives Ship-By date? → Plans to deadline & warns if no ship fits</div>
+      </div>
+      <div class="card pill active-glow anim" id="s1-p2">
+        <div class="badge emerald" style="margin-bottom:8px;">Active</div>
+        <div class="sub" style="color:var(--white);">No date given? → Smart Planner finds earliest safe date automatically</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2 -->
+  <section class="scene" id="s2">
+    <div class="card map-card">
+      <div class="row" style="align-items:flex-start;">
+        <div style="flex:1.4">
+          <svg viewBox="0 0 760 220" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#38BDF8"/>
+              </marker>
+            </defs>
+            <circle cx="70" cy="150" r="10" fill="#38BDF8"/>
+            <text x="70" y="180" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">Panvel Yard</text>
+            <circle cx="360" cy="60" r="10" fill="#F8FAFC"/>
+            <text x="360" y="40" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">Chakan Factory</text>
+            <circle cx="680" cy="150" r="10" fill="#10B981"/>
+            <text x="680" y="180" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700">JNPT Port</text>
+            <path id="road1" class="road" d="M80,145 C160,145 240,70 350,65" fill="none" stroke="#38BDF8" stroke-width="4" marker-end="url(#arrow)"/>
+            <path id="road2" class="road" d="M370,65 C480,60 580,140 670,145" fill="none" stroke="#38BDF8" stroke-width="4" marker-end="url(#arrow)"/>
+            <g id="truck" transform="translate(70,150)">
+              <rect x="-18" y="-10" width="36" height="16" rx="3" fill="#F8FAFC"/>
+              <rect x="10" y="-8" width="14" height="12" rx="2" fill="#38BDF8"/>
+              <circle cx="-10" cy="8" r="4" fill="#64748B"/><circle cx="8" cy="8" r="4" fill="#64748B"/>
+            </g>
+            <g id="km1" class="km-badge">
+              <rect x="160" y="88" width="120" height="36" rx="10" fill="rgba(15,23,42,0.92)" stroke="rgba(56,189,248,0.5)"/>
+              <text x="220" y="112" text-anchor="middle" fill="#38BDF8" font-size="18" font-weight="800">115 km</text>
+            </g>
+            <g id="km2" class="km-badge">
+              <rect x="480" y="88" width="120" height="36" rx="10" fill="rgba(15,23,42,0.92)" stroke="rgba(56,189,248,0.5)"/>
+              <text x="540" y="112" text-anchor="middle" fill="#38BDF8" font-size="18" font-weight="800">145 km</text>
+            </g>
+          </svg>
+          <div class="badge sky" style="margin-top:6px; font-size:16px;">Heavy trailer speed (30–35 km/h) · Auto driver rest &gt; 350 km · DPE 24h / CFS 48h</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center;">
+        <div style="flex:2">
+          <div style="display:flex; height:28px; border-radius:10px; overflow:hidden; background:rgba(15,23,42,0.8); border:1px solid var(--border);">
+            <div class="bar-seg" id="bar1" style="flex:1.1; background:#38BDF8;"></div>
+            <div class="bar-seg" id="bar2" style="flex:1; background:#6366F1;"></div>
+            <div class="bar-seg" id="bar3" style="flex:1.2; background:#0EA5E9;"></div>
+          </div>
+          <div class="sub" style="margin-top:10px; font-size:18px;">DO & Empty Pickup + Factory Stuffing + Loaded Haulage & Customs = <b style="color:var(--white)">3.5 Days Real Ground Ops</b></div>
+          <div class="badge emerald buffer-block" id="buffer" style="margin-top:10px;">+ 1.5 Days (36h) Delay Buffer</div>
+        </div>
+        <div class="card total-callout" id="total" style="flex:1; border-color:rgba(16,185,129,0.45);">
+          <div class="muted-label">Minimum Before CY Cut-Off</div>
+          <div class="h1" style="color:var(--emerald); font-size:42px;">5.0 Days</div>
+          <div class="sub" style="margin-top:6px;">Earliest Safe: Dec 13–14</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3 -->
+  <section class="scene" id="s3">
+    <div class="row" style="align-items:center;">
+      <div class="badge emerald">Live Sailings · INNSA → AEJEA</div>
+      <div class="badge">Real Bookable Vessels Only — No Fake Daily Dates</div>
+    </div>
+    <div class="vessels">
+      <div class="card vessel" id="vA">
+        <div class="muted-label">Vessel A</div>
+        <div class="value">ETD Sat, Dec 12</div>
+        <div class="sub" style="margin-top:6px;">Est. CY Cut-Off Thu, Dec 10</div>
+        <div class="stamp" id="stampA">NOT POSSIBLE · Short by 3 days</div>
+      </div>
+      <div class="card vessel" id="vB">
+        <div class="muted-label">Vessel B</div>
+        <div class="value">ETD Wed, Dec 16</div>
+        <div class="sub" style="margin-top:6px;">Est. CY Cut-Off Mon, Dec 14</div>
+        <div class="badge emerald" id="tagB" style="margin-top:14px; opacity:0;">RECOMMENDED BOOKING · Clears distance + 36h buffer</div>
+      </div>
+      <div class="card vessel" id="vC">
+        <div class="muted-label">Vessel C</div>
+        <div class="value">ETD Sun, Dec 20</div>
+        <div class="sub" style="margin-top:6px;">Est. CY Cut-Off Fri, Dec 18</div>
+        <div class="badge sky" id="tagC" style="margin-top:14px; opacity:0;">SAFE BACKUP · Extra cushion</div>
+      </div>
+    </div>
+    <div class="note">Est. Cut-Off (ETD − 48h) auto-recalculates the moment real carrier cut-offs are entered.</div>
+  </section>
+
+  <!-- SCENE 4 -->
+  <section class="scene" id="s4">
+    <div class="badge emerald anchor" id="s4-anchor">Vessel B · ETD Wed, Dec 16 → CY Cut-Off: Mon, Dec 14</div>
+    <div class="timeline">
+      <div class="card tl-item" id="tl1">
+        <div class="tl-date" style="color:var(--emerald);">Sat Dec 12 → Mon Dec 14</div>
+        <div class="tl-body badge emerald">36h Built-In Delay Buffer</div>
+      </div>
+      <div class="card tl-item" id="tl2">
+        <div class="tl-date">Sat, Dec 12</div>
+        <div class="tl-body sub" style="color:var(--white)">← Target Port Gate-In (JNPT)</div>
+      </div>
+      <div class="card tl-item" id="tl3">
+        <div class="tl-date">Fri, Dec 11</div>
+        <div class="tl-body sub" style="color:var(--white)">← Loaded Truck Dispatch (145 km) + SB / LEO / e-VGM</div>
+      </div>
+      <div class="card tl-item hero-load" id="tl4">
+        <div class="tl-date" style="color:var(--gold);">Thu, Dec 10</div>
+        <div class="tl-body">
+          <div class="badge gold">RECOMMENDED CARGO LOADING DATE · Load at Chakan Factory</div>
+        </div>
+      </div>
+      <div class="card tl-item" id="tl5">
+        <div class="tl-date">Wed, Dec 9</div>
+        <div class="tl-body sub" style="color:var(--white)">← Confirm Booking, Issue DO & Empty Pickup (115 km)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5 -->
+  <section class="scene" id="s5">
+    <div class="split">
+      <div class="card path" id="pathA">
+        <div class="badge emerald">Path A · Live Vessel B (Dec 16)</div>
+        <div class="h1" style="font-size:28px; margin-top:14px;">Live Freight</div>
+        <div class="sub" style="margin-top:8px; color:var(--white)">Schedule synced + timely reminders</div>
+        <div class="roles">
+          <div class="role"><span class="sync-ring" id="ring1"></span>&nbsp; CHA</div>
+          <div class="role"><span class="sync-ring" id="ring2"></span>&nbsp; Transporter</div>
+          <div class="role"><span class="sync-ring" id="ring3"></span>&nbsp; Shipper 🔒</div>
+        </div>
+        <div id="reminders" style="margin-top:12px; display:flex; flex-direction:column; gap:8px; opacity:0;">
+          <div class="badge sky" style="border-radius:12px; white-space:normal; line-height:1.3;">🔔 Reminder · CHA — SB / LEO / e-VGM due Fri, Dec 11</div>
+          <div class="badge sky" style="border-radius:12px; white-space:normal; line-height:1.3;">🔔 Reminder · Transporter — Empty pickup Wed, Dec 9 · Loaded haul Fri, Dec 11</div>
+          <div class="badge sky" style="border-radius:12px; white-space:normal; line-height:1.3;">🔔 Reminder · Shipper — Cargo loading Thu, Dec 10 · Cut-off Mon, Dec 14</div>
+        </div>
+        <div class="sub" style="margin-top:12px; font-size:18px;">Everyone knows the deadline and the task for that day</div>
+      </div>
+      <div class="card path" id="pathB" style="border-color:rgba(245,158,11,0.45);">
+        <div class="badge gold">Path B · Manual Date (Dec 13)</div>
+        <div class="badge gold" style="margin-top:14px; display:block; border-radius:12px; white-space:normal; line-height:1.35;">
+          Custom Freight — Manually entered by Forwarder (Not selected from available live freights)
+        </div>
+        <div class="badge rose warn-flash" id="risk" style="margin-top:14px;">Breaks 36h Safety Buffer · High Rollover Risk</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6 -->
+  <section class="scene" id="s6">
+    <div class="logo h1" id="s6-title" style="font-size:56px;">PortWhizz Smart Planner</div>
+    <div class="checks">
+      <div class="check" id="c1">✓ Real Truck Distance</div>
+      <div class="check" id="c2">✓ 36h Delay Buffer</div>
+      <div class="check" id="c3">✓ Live Vessels Only</div>
+      <div class="check" id="c4">✓ Timely Deadline & Task Reminders</div>
+      <div class="check" id="c5">✓ Full Custom-Freight Accountability</div>
+    </div>
+    <div class="url" id="s6-url">portwhizz.web.app</div>
+  </section>
+
+  <div class="caption-bar" id="caption">PortWhizz Smart Planner</div>
+</div>
+
+<script>
+const CAPTIONS = {
+  1: "No Ship-By date? Smart Planner finds the earliest safe plan automatically.",
+  2: "Real truck km + stuffing + customs + 36h buffer = 5.0 days before cut-off.",
+  3: "Live vessels only: Vessel A impossible · B recommended · C safe backup.",
+  4: "Day-by-day plan + timely reminders before every deadline and task.",
+  5: "Live Freight syncs CHA · Transporter · Shipper — with timed task & cut-off reminders.",
+  6: "Real distance · 36h buffer · Live vessels · Timely reminders · Full accountability."
+};
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function easeOutCubic(t){ return 1 - Math.pow(1 - clamp01(t), 3); }
+function easeOutBack(t){ const c=1.70158; const x=clamp01(t)-1; return 1 + c*x*x*x + x*x; }
+function lerp(a,b,t){ return a + (b-a)*t; }
+function setOpacity(el, v){ el.style.opacity = String(v); }
+function setTransform(el, t){ el.style.transform = t; }
+
+function setAspect(mode){
+  document.body.classList.toggle('portrait', mode === 'portrait');
+}
+
+function updateProgress(sceneIndex){
+  document.querySelectorAll('#progress .step').forEach(el => {
+    const i = +el.dataset.i;
+    el.classList.toggle('active', i === sceneIndex);
+    el.classList.toggle('done', i < sceneIndex);
+  });
+}
+
+function showScene(i){
+  for (let s=1;s<=6;s++){
+    document.getElementById('s'+s).classList.toggle('on', s===i);
+  }
+  document.getElementById('caption').textContent = CAPTIONS[i] || '';
+  updateProgress(i);
+}
+
+function animScene1(t, d){
+  const p = t / d;
+  const card = document.getElementById('s1-card');
+  const a = easeOutCubic(p / 0.25);
+  setOpacity(card, a); setTransform(card, `translateX(${lerp(-40,0,a)}px)`);
+  const p1 = document.getElementById('s1-p1');
+  const a1 = easeOutCubic((p - 0.22) / 0.2);
+  setOpacity(p1, a1); setTransform(p1, `translateY(${lerp(16,0,a1)}px)`);
+  const p2 = document.getElementById('s1-p2');
+  const a2 = easeOutCubic((p - 0.38) / 0.22);
+  setOpacity(p2, a2); setTransform(p2, `translateY(${lerp(16,0,a2)}px)`);
+  const pulse = 0.55 + 0.45 * Math.sin(t * 6);
+  document.getElementById('s1-shipby').style.boxShadow = `0 0 ${12+pulse*16}px rgba(245,158,11,${0.25+pulse*0.35})`;
+}
+
+function animScene2(t, d){
+  const p = t / d;
+  const r1 = document.getElementById('road1');
+  const r2 = document.getElementById('road2');
+  const draw1 = easeOutCubic(p / 0.28);
+  const draw2 = easeOutCubic((p - 0.18) / 0.28);
+  r1.style.strokeDashoffset = String(600 * (1 - draw1));
+  r2.style.strokeDashoffset = String(600 * (1 - draw2));
+  // truck along path approx
+  const truckT = clamp01((p - 0.05) / 0.55);
+  const truck = document.getElementById('truck');
+  // piecewise linear approx of arcs
+  let x,y;
+  if (truckT < 0.45) {
+    const u = truckT / 0.45;
+    x = lerp(70, 360, u); y = lerp(150, 60, u);
+  } else {
+    const u = (truckT - 0.45) / 0.55;
+    x = lerp(360, 680, u); y = lerp(60, 150, u);
+  }
+  truck.setAttribute('transform', `translate(${x},${y})`);
+  const km1 = document.getElementById('km1');
+  const km2 = document.getElementById('km2');
+  const k1 = easeOutBack((p - 0.2) / 0.15);
+  const k2 = easeOutBack((p - 0.38) / 0.15);
+  setOpacity(km1, k1); km1.style.transform = `scale(${lerp(0.8,1,k1)})`;
+  setOpacity(km2, k2); km2.style.transform = `scale(${lerp(0.8,1,k2)})`;
+  ['bar1','bar2','bar3'].forEach((id, i) => {
+    const b = easeOutCubic((p - (0.45 + i*0.08)) / 0.18);
+    document.getElementById(id).style.transform = `scaleX(${b})`;
+  });
+  const buf = easeOutCubic((p - 0.7) / 0.15);
+  const buffer = document.getElementById('buffer');
+  setOpacity(buffer, buf); setTransform(buffer, `translateY(${lerp(10,0,buf)}px)`);
+  const tot = easeOutCubic((p - 0.8) / 0.15);
+  const total = document.getElementById('total');
+  setOpacity(total, tot); setTransform(total, `translateX(${lerp(12,0,tot)}px)`);
+}
+
+function animScene3(t, d){
+  const p = t / d;
+  [['vA',0.05],['vB',0.18],['vC',0.3]].forEach(([id, start]) => {
+    const el = document.getElementById(id);
+    const a = easeOutCubic((p - start) / 0.18);
+    setOpacity(el, a); setTransform(el, `translateY(${lerp(24,0,a)}px)`);
+  });
+  const stamp = document.getElementById('stampA');
+  const st = easeOutBack((p - 0.32) / 0.12);
+  setOpacity(stamp, st);
+  stamp.style.transform = `translate(-50%,-50%) rotate(-18deg) scale(${lerp(1.4,1,st)})`;
+  const tagB = document.getElementById('tagB');
+  const tb = easeOutCubic((p - 0.48) / 0.15);
+  setOpacity(tagB, tb);
+  document.getElementById('vB').classList.toggle('rec', tb > 0.6);
+  const tagC = document.getElementById('tagC');
+  setOpacity(tagC, easeOutCubic((p - 0.62) / 0.15));
+}
+
+function animScene4(t, d){
+  const p = t / d;
+  const anch = document.getElementById('s4-anchor');
+  const aa = easeOutCubic(p / 0.15);
+  setOpacity(anch, aa);
+  for (let i=1;i<=5;i++){
+    const el = document.getElementById('tl'+i);
+    const a = easeOutCubic((p - (0.12 + (i-1)*0.12)) / 0.14);
+    setOpacity(el, a);
+    const portrait = document.body.classList.contains('portrait');
+    setTransform(el, portrait ? `translateY(${lerp(18,0,a)}px)` : `translateX(${lerp(30,0,a)}px)`);
+  }
+  const pulse = 0.6 + 0.4 * Math.sin(t * 5);
+  document.getElementById('tl4').style.boxShadow = `0 0 ${10+pulse*18}px rgba(245,158,11,${0.2+pulse*0.3})`;
+}
+
+function animScene5(t, d){
+  const p = t / d;
+  const aA = easeOutCubic((p - 0.05) / 0.2);
+  const aB = easeOutCubic((p - 0.28) / 0.2);
+  const pathA = document.getElementById('pathA');
+  const pathB = document.getElementById('pathB');
+  setOpacity(pathA, aA); setTransform(pathA, `translateY(${lerp(18,0,aA)}px)`);
+  setOpacity(pathB, aB); setTransform(pathB, `translateY(${lerp(18,0,aB)}px)`);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 7);
+  ['ring1','ring2','ring3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const on = p > 0.22 + i*0.06;
+    el.style.boxShadow = on ? `0 0 0 ${4+pulse*6}px rgba(16,185,129,${0.25+pulse*0.25})` : 'none';
+  });
+  const rem = document.getElementById('reminders');
+  setOpacity(rem, easeOutCubic((p - 0.32) / 0.18));
+  const risk = document.getElementById('risk');
+  const flash = 0.55 + 0.45 * Math.sin(t * 10);
+  risk.style.opacity = String(p > 0.5 ? flash : 0);
+}
+
+function animScene6(t, d){
+  const p = t / d;
+  const title = document.getElementById('s6-title');
+  const ta = easeOutCubic(p / 0.2);
+  setOpacity(title, ta); setTransform(title, `scale(${lerp(0.92,1,ta)})`);
+  for (let i=1;i<=5;i++){
+    const el = document.getElementById('c'+i);
+    const a = easeOutCubic((p - (0.15 + (i-1)*0.08)) / 0.12);
+    setOpacity(el, a); setTransform(el, `translateY(${lerp(12,0,a)}px)`);
+  }
+  const url = document.getElementById('s6-url');
+  setOpacity(url, easeOutCubic((p - 0.7) / 0.18));
+}
+
+const ANIM = {1:animScene1,2:animScene2,3:animScene3,4:animScene4,5:animScene5,6:animScene6};
+
+/** @param {number} sceneIndex 1-6 @param {number} sceneTimeSec @param {number} sceneDurationSec */
+window.__setTime = function(sceneIndex, sceneTimeSec, sceneDurationSec){
+  const i = Math.max(1, Math.min(6, sceneIndex|0));
+  showScene(i);
+  const t = Math.max(0, Math.min(sceneTimeSec, sceneDurationSec));
+  ANIM[i](t, Math.max(0.001, sceneDurationSec));
+};
+
+window.__setAspect = setAspect;
+
+// Boot defaults for interactive preview
+const params = new URLSearchParams(location.search);
+setAspect(params.get('aspect') === '9x16' ? 'portrait' : 'landscape');
+window.__setTime(1, 1.5, 8);
+</script>
+</body>
+</html>
