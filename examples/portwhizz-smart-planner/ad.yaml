@@ -1,0 +1,159 @@
+# Example: PortWhizz Smart Planner explainer (one of many possible ads)
+name: portwhizz-smart-planner
+
+brand:
+  name: PortWhizz
+  product: Smart Planner
+  url: portwhizz.web.app
+  colors:
+    bg: "#0B1220"
+    accent: "#38BDF8"
+    success: "#10B981"
+    warning: "#F59E0B"
+    danger: "#EF4444"
+
+voice:
+  id: en-IN-PrabhatNeural
+  rate: "+4%"
+
+aspects: [16x9, 9x16]
+speed: 1.25
+
+scenes:
+  - id: intake
+    layout: hero
+    progress_label: Intake
+    title: 1 × 40HC Container
+    subtitle: Export Order · Tue, Dec 8
+    caption: No Ship-By date? Smart Planner finds the earliest safe plan automatically.
+    voiceover: >
+      When an export order lands on PortWhizz — like a 40-foot container from Chakan,
+      Pune to Jebel Ali — Smart Planner checks the client's deadline immediately.
+      And when no shipping date is given, it builds the safest possible plan automatically.
+    items:
+      - title: Route
+        body: Chakan, Pune → JNPT (INNSA) → Jebel Ali (AEJEA)
+      - title: Client Ship-By
+        body: Not Specified
+        badge: Not Specified
+        tone: warning
+      - title: No date given?
+        body: Smart Planner finds earliest safe date automatically
+        badge: Active
+        tone: success
+
+  - id: distance
+    layout: steps
+    progress_label: Distance
+    title: Real truck distance + 36h buffer
+    caption: Real truck km + stuffing + customs + 36h buffer = 5.0 days before cut-off.
+    voiceover: >
+      Instead of guessing a flat 24 hours, PortWhizz measures actual truck driving distance —
+      115 kilometers empty to Chakan and 145 kilometers loaded to JNPT — adds stuffing, customs,
+      and a mandatory 36-hour delay buffer. So even a one-to-two-day hiccup won't miss the ship.
+      Total safe time needed: five days before cut-off.
+    items:
+      - title: 115 km empty
+        body: Panvel Yard → Chakan Factory (~4h + gate-out)
+        tone: accent
+      - title: 145 km loaded
+        body: Chakan → JNPT (+ SB / LEO / e-VGM & queue)
+        tone: accent
+      - title: 5.0 days minimum
+        body: 3.5 days ground ops + 1.5 days (36h) delay buffer
+        badge: Earliest safe Dec 13–14
+        tone: success
+
+  - id: vessels
+    layout: cards
+    progress_label: Live Ships
+    title: Live Sailings · INNSA → AEJEA
+    subtitle: Real bookable vessels only
+    caption: "Live vessels only — Vessel A impossible · B recommended · C safe backup."
+    footer_note: "Est. Cut-Off (ETD - 48h) auto-recalculates when real carrier cut-offs are entered."
+    voiceover: >
+      Ships don't sail every day. Smart Planner checks only real, available sailings live from the market.
+      Vessel A on December 12 is impossible — three days too tight. Vessel B on December 16 is the
+      earliest real ship that clears truck transit plus our full 36-hour buffer, with Vessel C on
+      December 20 as a safe backup.
+    items:
+      - title: Vessel A · ETD Sat, Dec 12
+        body: Est. CY Cut-Off Thu, Dec 10
+        stamp: NOT POSSIBLE · Short by 3 days
+        tone: danger
+      - title: Vessel B · ETD Wed, Dec 16
+        body: Est. CY Cut-Off Mon, Dec 14
+        badge: RECOMMENDED · Clears distance + 36h buffer
+        tone: success
+      - title: Vessel C · ETD Sun, Dec 20
+        body: Est. CY Cut-Off Fri, Dec 18
+        badge: SAFE BACKUP · Extra cushion
+        tone: accent
+
+  - id: schedule
+    layout: timeline
+    progress_label: Loading Plan
+    title: Vessel B · CY Cut-Off Mon, Dec 14
+    caption: Day-by-day plan + timely reminders before every deadline and task.
+    voiceover: >
+      Working backward from Vessel B's December 14 cut-off, PortWhizz builds an exact day-by-day calendar:
+      issue the DO and dispatch the empty on December 9, load cargo at Chakan on December 10, clear customs
+      December 11, and gate in December 12 — protecting a full 36-hour safety cushion. And Smart Planner
+      doesn't stop at the plan — it sends timely reminders to everyone in the process before each deadline and task.
+    items:
+      - title: Sat Dec 12 → Mon Dec 14
+        body: 36h built-in delay buffer
+        badge: Buffer
+        tone: success
+      - title: Sat, Dec 12
+        body: Target port gate-in (JNPT)
+      - title: Fri, Dec 11
+        body: Loaded truck dispatch (145 km) + SB / LEO / e-VGM
+      - title: Thu, Dec 10
+        body: Load at Chakan Factory
+        badge: RECOMMENDED CARGO LOADING DATE
+        tone: warning
+      - title: Wed, Dec 9
+        body: Confirm booking, issue DO & empty pickup (115 km)
+
+  - id: sync
+    layout: split
+    progress_label: Live vs Custom
+    caption: Live Freight syncs CHA · Transporter · Shipper — with timed task & cut-off reminders.
+    voiceover: >
+      When the forwarder books Vessel B from the live list, PortWhizz tags it as Live Freight and syncs the
+      schedule across CHA, transporter, and shipper instantly — with timed reminders so each person knows what
+      task is due that day and what cut-off is coming next. If a forwarder ignores live options and types a
+      manual date like December 13, PortWhizz flags it as Custom Freight and warns immediately if it risks
+      the cut-off.
+    left:
+      badge: Path A · Live Vessel B
+      title: Live Freight
+      body: Schedule synced + timely reminders
+      bullets:
+        - "CHA — SB / LEO / e-VGM due Fri, Dec 11"
+        - "Transporter — Empty pickup Wed · Loaded haul Fri"
+        - "Shipper — Cargo loading Thu · Cut-off Mon"
+    right:
+      badge: Path B · Manual Dec 13
+      title: Custom Freight
+      body: Manually entered — not selected from live freights
+      bullets:
+        - "Breaks 36h safety buffer"
+        - "High rollover risk"
+
+  - id: outro
+    layout: outro
+    progress_label: Summary
+    title: PortWhizz Smart Planner
+    subtitle: portwhizz.web.app
+    caption: Real distance · 36h buffer · Live vessels · Timely reminders · Full accountability.
+    voiceover: >
+      Real truck distance, real ships, built-in buffers, timely reminders for every stakeholder,
+      and zero hidden overrides. That's Smart Planning on PortWhizz.
+    bullets:
+      - Real Truck Distance
+      - 36h Delay Buffer
+      - Live Vessels Only
+      - Timely Deadline & Task Reminders
+      - Full Custom-Freight Accountability

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Ad Maker</title>
+<style>
+  :root {
+    --bg: #0B1220;
+    --card: rgba(15, 23, 42, 0.88);
+    --border: rgba(148, 163, 184, 0.2);
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --accent: #38BDF8;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --pad: 36px;
+    --body: 22px;
+    --title: 34px;
+    --caption: 26px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  body.portrait { --pad: 22px; --body: 26px; --title: 34px; --caption: 24px; }
+  #stage {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 18% 12%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, color-mix(in srgb, var(--success) 12%, transparent), transparent 50%),
+      var(--bg);
+  }
+  #stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .chrome-top {
+    position: absolute; top: 18px; left: var(--pad); right: var(--pad); z-index: 40;
+    display: flex; align-items: center; gap: 14px;
+  }
+  body.portrait .chrome-top { top: 12px; flex-wrap: wrap; }
+  .brand-pill {
+    flex: 0 0 auto; padding: 10px 18px; border-radius: 999px;
+    background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+    font-size: 16px; font-weight: 650; white-space: nowrap;
+  }
+  .progress { flex: 1; display: flex; gap: 6px; min-width: 0; }
+  .progress .step {
+    flex: 1; min-width: 0; padding: 8px 6px; border-radius: 10px;
+    background: rgba(15,23,42,0.55); border: 1px solid transparent;
+    text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); opacity: 0.55;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  body.portrait .progress .step { font-size: 11px; }
+  .progress .step.active {
+    opacity: 1; color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: rgba(30,41,59,0.95);
+  }
+  .progress .step.done { opacity: 0.85; color: var(--success); }
+  .caption-bar {
+    position: absolute; left: var(--pad); right: var(--pad); bottom: 22px; z-index: 40;
+    padding: 16px 22px; border-radius: 14px; min-height: 72px;
+    background: rgba(2,6,23,0.78); border: 1px solid rgba(148,163,184,0.25);
+    font-size: var(--caption); font-weight: 650; line-height: 1.3; text-align: center;
+    display: flex; align-items: center; justify-content: center;
+  }
+  body.portrait .caption-bar { bottom: 14px; min-height: 64px; font-size: 22px; padding: 12px 14px; }
+  .scene {
+    position: absolute; top: 78px; left: var(--pad); right: var(--pad); bottom: 118px;
+    opacity: 0; pointer-events: none; display: flex; flex-direction: column; gap: 14px;
+  }
+  body.portrait .scene { top: 96px; bottom: 108px; gap: 10px; }
+  .scene.on { opacity: 1; pointer-events: auto; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  }
+  body.portrait .card { padding: 12px 14px; border-radius: 14px; }
+  .h1 { font-size: var(--title); font-weight: 800; letter-spacing: -0.02em; }
+  .sub { font-size: var(--body); color: var(--muted); font-weight: 500; }
+  .row { display: flex; gap: 14px; align-items: stretch; }
+  body.portrait .row { flex-direction: column; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    font-size: calc(var(--body) - 2px); font-weight: 700;
+    border: 1px solid var(--border); background: rgba(15,23,42,0.7);
+  }
+  .tone-success { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .tone-warning { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 50%, transparent); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+  .tone-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .tone-accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .muted-label { color: var(--muted); font-size: calc(var(--body) - 4px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .grid-cards { display: flex; gap: 12px; flex: 1; }
+  body.portrait .grid-cards { flex-direction: column; }
+  .grid-cards .card { flex: 1; position: relative; opacity: 0; transform: translateY(20px); overflow: hidden; }
+  .stamp {
+    position: absolute; top: 45%; left: 50%; transform: translate(-50%,-50%) rotate(-18deg) scale(1.2);
+    opacity: 0; font-size: calc(var(--body) + 2px); font-weight: 900; color: var(--danger);
+    border: 3px solid var(--danger); padding: 8px 12px; border-radius: 8px;
+    background: color-mix(in srgb, var(--danger) 12%, transparent); text-align: center; max-width: 92%;
+  }
+  .steps .step-row, .timeline .tl-item {
+    opacity: 0; transform: translateX(24px); display: flex; gap: 12px; align-items: center;
+  }
+  body.portrait .steps .step-row, body.portrait .timeline .tl-item { transform: translateY(14px); }
+  .step-num {
+    width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+  }
+  .bullets li {
+    list-style: none; opacity: 0; transform: translateY(12px);
+    padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+    font-size: var(--body); font-weight: 650; margin-bottom: 10px;
+  }
+  .split-pane { flex: 1; opacity: 0; transform: translateY(16px); }
+  .outro { align-items: center; justify-content: center; text-align: center; }
+  .outro .checks { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; max-width: 980px; }
+  body.portrait .outro .checks { flex-direction: column; align-items: stretch; }
+  .outro .check {
+    opacity: 0; transform: translateY(12px); padding: 14px 18px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+    font-size: var(--body); font-weight: 700;
+  }
+  .outro .url { margin-top: 24px; color: var(--accent); font-size: calc(var(--body) + 4px); font-weight: 700; opacity: 0; }
+  .hero-block { opacity: 0; transform: translateY(18px); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="chrome-top">
+    <div class="brand-pill" id="brandPill">Ad Maker</div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div id="scenes"></div>
+  <div class="caption-bar" id="caption"></div>
+</div>
+<script>
+window.AD_CONFIG = window.AD_CONFIG || { brand: { name: "Ad Maker", colors: {} }, scenes: [] };
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+function easeOutCubic(t){ return 1 - Math.pow(1 - clamp01(t), 3); }
+function easeOutBack(t){ const c=1.70158; const x=clamp01(t)-1; return 1 + c*x*x*x + x*x; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function setOpacity(el,v){ if(el) el.style.opacity=String(v); }
+function setTransform(el,t){ if(el) el.style.transform=t; }
+function toneClass(t){ return ({success:'tone-success',warning:'tone-warning',danger:'tone-danger',accent:'tone-accent'}[t]||''); }
+
+function applyTheme(brand){
+  const c = brand.colors || {};
+  const root = document.documentElement.style;
+  if(c.bg) root.setProperty('--bg', c.bg);
+  if(c.card) root.setProperty('--card', c.card);
+  if(c.border) root.setProperty('--border', c.border);
+  if(c.text) root.setProperty('--text', c.text);
+  if(c.muted) root.setProperty('--muted', c.muted);
+  if(c.accent) root.setProperty('--accent', c.accent);
+  if(c.success) root.setProperty('--success', c.success);
+  if(c.warning) root.setProperty('--warning', c.warning);
+  if(c.danger) root.setProperty('--danger', c.danger);
+  const pill = brand.pill || (brand.product ? `${brand.name} · ${brand.product}` : brand.name);
+  document.getElementById('brandPill').textContent = pill || 'Ad Maker';
+}
+
+function buildProgress(scenes){
+  const wrap = document.getElementById('progress');
+  wrap.innerHTML = '';
+  scenes.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='step';
+    d.dataset.i=String(i+1);
+    const label = s.progress_label || s.title || s.id || `Step ${i+1}`;
+    d.textContent = `${String(i+1).padStart(2,'0')} ${label}`.slice(0,28);
+    wrap.appendChild(d);
+  });
+}
+
+function cardHTML(item){
+  const tone = toneClass(item.tone||'default');
+  const badge = item.badge ? `<div class="badge ${tone}" style="margin-bottom:10px;">${escapeHtml(item.badge)}</div>` : '';
+  const stamp = item.stamp ? `<div class="stamp">${escapeHtml(item.stamp)}</div>` : '';
+  return `<div class="card item-card ${tone? '' : ''}">${badge}<div class="h1" style="font-size:calc(var(--title) - 6px)">${escapeHtml(item.title||'')}</div>
+    <div class="sub" style="margin-top:8px;color:var(--text)">${escapeHtml(item.body||'')}</div>${stamp}</div>`;
+}
+
+function escapeHtml(str){
+  return String(str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function buildScenes(scenes){
+  const host = document.getElementById('scenes');
+  host.innerHTML = '';
+  scenes.forEach((s, idx)=>{
+    const sec = document.createElement('section');
+    sec.className = 'scene' + (s.layout==='outro' ? ' outro' : '');
+    sec.id = 's'+(idx+1);
+    const layout = s.layout || 'hero';
+    let html = '';
+    if(layout==='hero'){
+      html = `<div class="card hero-block" data-anim="hero"><div class="muted-label">${escapeHtml(s.subtitle||'')}</div>
+        <div class="h1" style="margin-top:8px;">${escapeHtml(s.title||'')}</div>
+        <div class="sub" style="margin-top:12px;color:var(--text)">${escapeHtml((s.items[0]&&s.items[0].body)||'')}</div></div>
+        <div class="col">${(s.items||[]).slice(1).map((it,i)=>`<div class="card hero-block" data-anim="hero-extra" data-i="${i}">${cardHTML(it)}</div>`).join('')}</div>`;
+    } else if(layout==='cards'){
+      html = `${s.title?`<div class="row" style="align-items:center;gap:10px;"><div class="badge tone-accent">${escapeHtml(s.title)}</div>${s.subtitle?`<div class="badge">${escapeHtml(s.subtitle)}</div>`:''}</div>`:''}
+        <div class="grid-cards">${(s.items||[]).map(cardHTML).join('')}</div>
+        ${s.footer_note?`<div class="sub">${escapeHtml(s.footer_note)}</div>`:''}`;
+    } else if(layout==='steps' || layout==='timeline'){
+      const cls = layout==='timeline' ? 'timeline' : 'steps';
+      html = `${s.title?`<div class="badge tone-success">${escapeHtml(s.title)}</div>`:''}
+        <div class="${cls} col" style="flex:1;justify-content:center;">${(s.items||[]).map((it,i)=>`
+          <div class="card ${layout==='timeline'?'tl-item':'step-row'}" data-anim="step" data-i="${i}">
+            <div class="step-num">${i+1}</div>
+            <div style="flex:1"><div class="h1" style="font-size:calc(var(--body) + 2px)">${escapeHtml(it.title||'')}</div>
+            <div class="sub" style="color:var(--text);margin-top:4px">${escapeHtml(it.body||'')}</div>
+            ${it.badge?`<div class="badge ${toneClass(it.tone)}" style="margin-top:8px">${escapeHtml(it.badge)}</div>`:''}</div>
+          </div>`).join('')}</div>`;
+    } else if(layout==='split'){
+      const L = s.left||{}; const R = s.right||{};
+      html = `<div class="row" style="flex:1">
+        <div class="card split-pane" data-anim="left"><div class="badge tone-success">${escapeHtml(L.badge||'Option A')}</div>
+          <div class="h1" style="font-size:28px;margin-top:12px">${escapeHtml(L.title||'')}</div>
+          <div class="sub" style="margin-top:8px;color:var(--text)">${escapeHtml(L.body||'')}</div>
+          <div class="col" style="margin-top:12px">${(L.bullets||[]).map(b=>`<div class="badge tone-accent" style="border-radius:12px">${escapeHtml(b)}</div>`).join('')}</div></div>
+        <div class="card split-pane" data-anim="right" style="border-color:color-mix(in srgb, var(--warning) 45%, transparent)"><div class="badge tone-warning">${escapeHtml(R.badge||'Option B')}</div>
+          <div class="h1" style="font-size:28px;margin-top:12px">${escapeHtml(R.title||'')}</div>
+          <div class="sub" style="margin-top:8px;color:var(--text)">${escapeHtml(R.body||'')}</div>
+          <div class="col" style="margin-top:12px">${(R.bullets||[]).map(b=>`<div class="badge tone-danger" style="border-radius:12px">${escapeHtml(b)}</div>`).join('')}</div></div>
+      </div>`;
+    } else if(layout==='bullets'){
+      html = `<div class="card hero-block" data-anim="hero"><div class="h1">${escapeHtml(s.title||'')}</div>
+        <div class="sub" style="margin-top:8px">${escapeHtml(s.subtitle||'')}</div></div>
+        <ul class="bullets">${(s.bullets||[]).map((b,i)=>`<li data-anim="bullet" data-i="${i}">✓ ${escapeHtml(b)}</li>`).join('')}</ul>`;
+    } else if(layout==='outro'){
+      const checks = (s.bullets&&s.bullets.length)?s.bullets:(s.items||[]).map(it=>it.title);
+      html = `<div class="h1 hero-block" data-anim="logo" style="font-size:52px">${escapeHtml(s.title||window.AD_CONFIG.brand.name)}</div>
+        <div class="checks">${checks.map((t,i)=>`<div class="check" data-anim="check" data-i="${i}">✓ ${escapeHtml(t)}</div>`).join('')}</div>
+        <div class="url" data-anim="url">${escapeHtml(s.subtitle || window.AD_CONFIG.brand.url || '')}</div>`;
+    } else {
+      html = `<div class="card"><div class="h1">${escapeHtml(s.title||'')}</div></div>`;
+    }
+    sec.innerHTML = html;
+    host.appendChild(sec);
+  });
+}
+
+function updateProgress(i){
+  document.querySelectorAll('#progress .step').forEach(el=>{
+    const n=+el.dataset.i;
+    el.classList.toggle('active', n===i);
+    el.classList.toggle('done', n<i);
+  });
+}
+
+function showScene(i){
+  const scenes = window.AD_CONFIG.scenes||[];
+  for(let s=1;s<=scenes.length;s++){
+    const el=document.getElementById('s'+s);
+    if(el) el.classList.toggle('on', s===i);
+  }
+  const sc = scenes[i-1]||{};
+  document.getElementById('caption').textContent = sc.caption || sc.title || '';
+  updateProgress(i);
+}
+
+function animGeneric(root, t, d){
+  const p = t/Math.max(d,0.001);
+  root.querySelectorAll('[data-anim="hero"]').forEach(el=>{
+    const a=easeOutCubic(p/0.25); setOpacity(el,a); setTransform(el,`translateY(${lerp(18,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="hero-extra"]').forEach(el=>{
+    const i=+el.dataset.i||0; const a=easeOutCubic((p-(0.2+i*0.1))/0.2);
+    setOpacity(el,a); setTransform(el,`translateY(${lerp(16,0,a)}px)`);
+  });
+  root.querySelectorAll('.item-card').forEach((el,i)=>{
+    const a=easeOutCubic((p-(0.08+i*0.12))/0.18);
+    setOpacity(el,a); setTransform(el,`translateY(${lerp(20,0,a)}px)`);
+    const stamp=el.querySelector('.stamp');
+    if(stamp){ const st=easeOutBack((p-(0.28+i*0.12))/0.12); setOpacity(stamp,st);
+      stamp.style.transform=`translate(-50%,-50%) rotate(-18deg) scale(${lerp(1.3,1,st)})`; }
+  });
+  root.querySelectorAll('[data-anim="step"]').forEach(el=>{
+    const i=+el.dataset.i||0; const a=easeOutCubic((p-(0.1+i*0.1))/0.15);
+    setOpacity(el,a);
+    const portrait=document.body.classList.contains('portrait');
+    setTransform(el, portrait?`translateY(${lerp(14,0,a)}px)`:`translateX(${lerp(24,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="left"]').forEach(el=>{
+    const a=easeOutCubic((p-0.05)/0.2); setOpacity(el,a); setTransform(el,`translateY(${lerp(16,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="right"]').forEach(el=>{
+    const a=easeOutCubic((p-0.25)/0.2); setOpacity(el,a); setTransform(el,`translateY(${lerp(16,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="bullet"]').forEach(el=>{
+    const i=+el.dataset.i||0; const a=easeOutCubic((p-(0.15+i*0.08))/0.12);
+    setOpacity(el,a); setTransform(el,`translateY(${lerp(12,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="logo"]').forEach(el=>{
+    const a=easeOutCubic(p/0.2); setOpacity(el,a); setTransform(el,`scale(${lerp(0.92,1,a)})`);
+  });
+  root.querySelectorAll('[data-anim="check"]').forEach(el=>{
+    const i=+el.dataset.i||0; const a=easeOutCubic((p-(0.18+i*0.08))/0.12);
+    setOpacity(el,a); setTransform(el,`translateY(${lerp(12,0,a)}px)`);
+  });
+  root.querySelectorAll('[data-anim="url"]').forEach(el=>{
+    setOpacity(el, easeOutCubic((p-0.65)/0.2));
+  });
+}
+
+window.__setAspect = function(mode){
+  document.body.classList.toggle('portrait', mode==='portrait');
+};
+
+window.__setTime = function(sceneIndex, sceneTimeSec, sceneDurationSec){
+  const scenes = window.AD_CONFIG.scenes||[];
+  const i = Math.max(1, Math.min(scenes.length, sceneIndex|0));
+  showScene(i);
+  const root = document.getElementById('s'+i);
+  if(root) animGeneric(root, Math.max(0, sceneTimeSec), Math.max(0.001, sceneDurationSec));
+};
+
+window.__boot = function(cfg){
+  window.AD_CONFIG = cfg;
+  applyTheme(cfg.brand||{});
+  buildProgress(cfg.scenes||[]);
+  buildScenes(cfg.scenes||[]);
+  window.__setTime(1, 1, 8);
+};
+
+if(window.AD_CONFIG && window.AD_CONFIG.scenes && window.AD_CONFIG.scenes.length){
+  window.__boot(window.AD_CONFIG);
+}
+</script>
+</body>
+</html>

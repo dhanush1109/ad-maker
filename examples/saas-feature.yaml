@@ -1,0 +1,109 @@
+# Generic SaaS feature explainer — swap brand/copy for any product
+name: saas-feature
+
+brand:
+  name: Northstar
+  product: Smart Inbox
+  url: northstar.example
+  colors:
+    bg: "#0B1220"
+    accent: "#38BDF8"
+    success: "#10B981"
+    warning: "#F59E0B"
+    danger: "#EF4444"
+
+voice:
+  id: en-US-GuyNeural
+  rate: "+3%"
+
+aspects: [16x9, 9x16]
+speed: 1.0
+
+scenes:
+  - id: problem
+    layout: hero
+    progress_label: Problem
+    title: Your team drowns in follow-ups
+    subtitle: Every SaaS inbox
+    caption: The pain is familiar — missed replies, silent deals.
+    voiceover: >
+      Every growing team knows the pain: important messages slip,
+      follow-ups get forgotten, and revenue hides in the inbox.
+    items:
+      - title: Missed replies
+        body: Hot leads go cold overnight.
+        tone: danger
+        badge: Risk
+      - title: No owners
+        body: Nobody knows who should answer next.
+        tone: warning
+
+  - id: product
+    layout: steps
+    progress_label: Product
+    title: Smart Inbox in three moves
+    caption: Triage → assign → remind — automatically.
+    voiceover: >
+      Northstar Smart Inbox triages what matters, assigns a clear owner,
+      and nudges the right person before the window closes.
+    items:
+      - title: Triage
+        body: Rank threads by urgency and value.
+        badge: Auto
+        tone: accent
+      - title: Assign
+        body: Route to the right teammate instantly.
+      - title: Remind
+        body: Timed nudges before SLA breach.
+        tone: success
+
+  - id: outcomes
+    layout: cards
+    progress_label: Outcomes
+    title: What changes
+    caption: Faster replies. Clear ownership. Fewer dropped balls.
+    voiceover: >
+      Teams reply faster, ownership stays obvious, and nothing critical
+      dies in a forgotten tab.
+    items:
+      - title: 2× faster replies
+        body: Average first response time drops.
+        tone: success
+        badge: Speed
+      - title: Clear owners
+        body: Every thread has a name on it.
+        tone: accent
+      - title: Zero silent drops
+        body: Reminders fire before the deadline.
+        tone: success
+
+  - id: compare
+    layout: split
+    progress_label: Compare
+    caption: Spreadsheet chaos versus a guided inbox.
+    voiceover: >
+      Compared to shared inboxes and spreadsheets, Smart Inbox keeps
+      every stakeholder aligned with timed reminders baked in.
+    left:
+      badge: Smart Inbox
+      title: Guided workflow
+      body: Synced priorities for sales, success, and support.
+      bullets: ["Auto triage", "Named owners", "Deadline reminders"]
+    right:
+      badge: Old way
+      title: Shared inbox chaos
+      body: Heroics and hope.
+      bullets: ["No prioritization", "Unclear ownership", "Missed SLAs"]
+
+  - id: outro
+    layout: outro
+    progress_label: CTA
+    title: Northstar Smart Inbox
+    subtitle: northstar.example
+    caption: Clear inbox. Clear owners. Clear next step.
+    voiceover: >
+      Clear inbox, clear owners, clear next step. That's Smart Inbox by Northstar.
+    bullets:
+      - Auto triage
+      - Named owners
+      - Timed reminders

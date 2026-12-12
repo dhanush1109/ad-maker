@@ -1,29 +1,16 @@
-# PortWhizz Smart Planner Explainer Video
+# Ad Maker
 
-Frame-accurate explainer videos for **PortWhizz Smart Planner** (16:9 + 9:16), built with HTML motion graphics, `edge-tts` narration, Playwright headless capture, and ffmpeg encode.
+**General-purpose, config-driven ad / explainer video maker.**
 
-## Deliverables
+Write a YAML file describing your brand, colors, scenes, and voiceover — get WhatsApp-ready **16:9** and **9:16** MP4s with synced narration, captions, and motion graphics.
 
-| File | Format |
-|------|--------|
-| `output/portwhizz_smart_planner_16x9.mp4` | 1920×1080 · 30 fps · H.264 `yuv420p` · AAC |
-| `output/portwhizz_smart_planner_9x16.mp4` | 1080×1920 · 30 fps · H.264 `yuv420p` · AAC |
+Not tied to any single product. PortWhizz is just one example under `examples/`.
 
-Current exports are **1.25×** speed versions of the original narration timeline.
-
-## Pipeline
-
-1. **`generate_audio.py`** — synthesizes 6 scene voiceovers (`en-IN-PrabhatNeural`), measures exact durations with `ffprobe`, builds a soft ambient bed, mixes + loudnorm → `audio/master.m4a` + `timeline.json`
-2. **`html/player.html`** — time-driven scenes via `window.__setTime(sceneIndex, sceneTimeSec, sceneDurationSec)`
-3. **`render.py`** — Playwright screenshots at 30 fps piped into ffmpeg for both aspect ratios
-
-## Requirements
-
-- Python 3.11+
-- [ffmpeg](https://ffmpeg.org/) + ffprobe on `PATH`
-- Chromium for Playwright
+## Quick start
 
 ```bash
+git clone https://github.com/dhanush1109/ad-maker.git
+cd ad-maker
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -31,26 +18,101 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-## Generate
+System deps: **ffmpeg** + **ffprobe** on your `PATH`.
+
+### 1) Scaffold a new ad
 
 ```bash
-python generate_audio.py
-python render.py
+python -m ad_maker init my-campaign --brand "Acme"
+# edit my-campaign/ad.yaml
+python -m ad_maker make my-campaign/ad.yaml --desktop
 ```
 
-Outputs land next to the scripts (and are copied to Desktop by `render.py`). Final shareable copies for this repo live under `output/`.
+### 2) Or run a bundled example
 
-## Storyboard (6 scenes)
+```bash
+python -m ad_maker examples
+python -m ad_maker validate examples/saas-feature.yaml
+python -m ad_maker make examples/saas-feature.yaml --desktop
+```
 
-1. Order intake & smart trigger (no Ship-By → earliest safe plan)
-2. Real truck distance + 36h delay buffer → 5.0 days before cut-off
-3. Live available sailings only (impossible / recommended / backup)
-4. Backward schedule → recommended cargo loading date + reminders
-5. Live Freight sync vs Custom Freight flag + timed stakeholder reminders
-6. Brand outro
+## What you get
 
-## Notes
+| Output | Spec |
+|--------|------|
+| `{name}_16x9.mp4` | 1920×1080 · 30 fps · H.264 `yuv420p` · AAC |
+| `{name}_9x16.mp4` | 1080×1920 · 30 fps · H.264 `yuv420p` · AAC |
 
-- No third-party stock video or copyrighted music — ambient pad is synthesized.
-- Preview mid-scene stills: `preview_frames/`
-- Brand site: [portwhizz.web.app](https://portwhizz.web.app)
+Build artifacts (audio, timeline, previews) land in `.ad-maker/<name>/`.
+
+## Config cheat sheet
+
+```yaml
+name: my-ad
+
+brand:
+  name: Acme
+  product: Rocket
+  url: acme.com
+  colors: { bg: "#0B1220", accent: "#38BDF8", success: "#10B981" }
+
+voice:
+  id: en-IN-PrabhatNeural   # any edge-tts voice
+  rate: "+4%"
+  engine: edge              # or gtts
+
+aspects: [16x9, 9x16]
+speed: 1.0                  # try 1.25 for snappier cuts
+
+scenes:
+  - id: hook
+    layout: hero            # hero | cards | steps | timeline | split | bullets | outro
+    progress_label: Hook
+    title: ...
+    caption: ...            # burned-in subtitles (muted-safe)
+    voiceover: ...
+    items: [{ title, body, badge, tone, stamp }]
+```
+
+### Layouts
+
+| Layout | Best for |
+|--------|----------|
+| `hero` | Opening hook / order card |
+| `cards` | 2–3 options, vessels, pricing tiers |
+| `steps` / `timeline` | How-it-works, backward schedules |
+| `split` | Before/after, live vs custom |
+| `bullets` | Feature laundry → benefit list |
+| `outro` | Brand end card + checkmarks + URL |
+
+`tone`: `default` · `success` · `warning` · `danger` · `accent`
+
+## CLI
+
+```text
+python -m ad_maker init <dir> [--brand NAME]
+python -m ad_maker validate <config.yaml>
+python -m ad_maker make <config.yaml> [--aspects 16x9 9x16] [--speed 1.25] [--desktop] [--clean]
+python -m ad_maker examples
+```
+
+## Pipeline
+
+1. **TTS** — `edge-tts` (fallback `gTTS`) per scene  
+2. **Timeline** — scene length = audio + lead-in + breath  
+3. **Ambient** — synthesized pad (no copyrighted music)  
+4. **Render** — Playwright seeks `window.__setTime(...)` frame-by-frame @ 30 fps → ffmpeg  
+
+## Examples
+
+- `examples/saas-feature.yaml` — generic SaaS explainer  
+- `examples/product-launch.yaml` — short launch spot  
+- `examples/portwhizz-smart-planner/ad.yaml` — logistics Smart Planner case study  
+
+## Roadmap ideas
+
+- HyperFrames backend for Studio-editable compositions  
+- Registry of industry templates (fintech, logistics, HR, D2C)  
+- Brand kit import (logo + fonts)
+
+MIT — use it for any project.

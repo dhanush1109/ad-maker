@@ -1,0 +1,63 @@
+# Short product launch / announcement ad
+name: product-launch
+
+brand:
+  name: Lumen
+  product: Launch
+  url: lumen.example
+  colors:
+    bg: "#0A0F1A"
+    accent: "#A78BFA"
+    success: "#34D399"
+    warning: "#FBBF24"
+    danger: "#F87171"
+
+voice:
+  id: en-GB-SoniaNeural
+  rate: "+2%"
+
+aspects: [16x9, 9x16]
+speed: 1.1
+
+scenes:
+  - id: announce
+    layout: hero
+    progress_label: New
+    title: Introducing Lumen Launch
+    subtitle: Today
+    caption: Ship your next campaign in hours, not weeks.
+    voiceover: >
+      Introducing Lumen Launch — the fastest way to take a campaign
+      from brief to broadcast-ready creative.
+    items:
+      - title: From brief to broadcast
+        body: One workspace for strategy, creative, and delivery.
+        tone: accent
+        badge: New
+
+  - id: benefits
+    layout: bullets
+    progress_label: Why
+    title: Built for launch teams
+    subtitle: Marketing, creative, and growth in sync
+    caption: Templates, brand kits, and one-click aspect ratios.
+    voiceover: >
+      Brand kits, scene templates, and one-click vertical or landscape
+      exports mean every channel gets a polished cut on day one.
+    bullets:
+      - Brand kits that stay on-model
+      - Scene templates for hooks, proof, and CTA
+      - 16:9 and 9:16 from the same story
+
+  - id: outro
+    layout: outro
+    progress_label: Go
+    title: Lumen Launch
+    subtitle: lumen.example
+    caption: Start your next launch today.
+    voiceover: >
+      Start your next launch today at lumen.example.
+    bullets:
+      - Faster creative
+      - On-brand every time
+      - Ready for every channel
