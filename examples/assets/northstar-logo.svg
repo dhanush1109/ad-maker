@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" fill="none">
+  <rect x="4" y="8" width="64" height="64" rx="16" fill="#0F172A"/>
+  <path d="M36 18 L41 34 L58 34 L44 44 L49 61 L36 51 L23 61 L28 44 L14 34 L31 34 Z" fill="#38BDF8"/>
+  <text x="84" y="54" fill="#0F172A" font-family="Inter, Segoe UI, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">Northstar</text>
+</svg>

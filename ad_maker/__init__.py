@@ -1,3 +1,3 @@
-"""Ad Maker — config-driven explainer / promo video generator."""
+"""Ad Maker: ads and explainer videos drafted from a project's own facts, rendered from config."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

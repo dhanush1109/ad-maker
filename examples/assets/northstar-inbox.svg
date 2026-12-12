@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Inter, Segoe UI, sans-serif">
+  <rect width="1600" height="900" fill="#F8FAFC"/>
+  <rect width="300" height="900" fill="#0F172A"/>
+  <text x="40" y="70" fill="#F8FAFC" font-size="30" font-weight="800">Northstar</text>
+  <g fill="#94A3B8" font-size="22" font-weight="600">
+    <text x="40" y="160">Inbox</text><text x="40" y="210">Assigned to me</text><text x="40" y="260">Due today</text><text x="40" y="310">Done</text>
+  </g>
+  <rect x="24" y="130" width="252" height="44" rx="10" fill="#1E293B"/><text x="40" y="160" fill="#F8FAFC" font-size="22" font-weight="700">Inbox</text>
+  <text x="350" y="80" fill="#0F172A" font-size="36" font-weight="800">Smart Inbox</text>
+  <text x="350" y="118" fill="#526077" font-size="20">Demo asset for the layout tour, not a real product screen</text>
+  <g font-size="22">
+    <rect x="350" y="160" width="1200" height="96" rx="14" fill="#FFFFFF" stroke="#D9E1EC" stroke-width="2"/>
+    <circle cx="395" cy="208" r="10" fill="#DC2626"/><text x="425" y="200" fill="#0F172A" font-weight="700">Renewal question, Acme Corp</text>
+    <text x="425" y="232" fill="#526077">Owner: Priya · reply due in 2h</text>
+    <rect x="1330" y="188" width="190" height="40" rx="10" fill="#FEE2E2"/><text x="1352" y="215" fill="#B91C1C" font-weight="700">Urgent</text>
+    <rect x="350" y="276" width="1200" height="96" rx="14" fill="#FFFFFF" stroke="#D9E1EC" stroke-width="2"/>
+    <circle cx="395" cy="324" r="10" fill="#F59E0B"/><text x="425" y="316" fill="#0F172A" font-weight="700">Invoice mismatch, Globex</text>
+    <text x="425" y="348" fill="#526077">Owner: Sam · reply due tomorrow</text>
+    <rect x="350" y="392" width="1200" height="96" rx="14" fill="#FFFFFF" stroke="#D9E1EC" stroke-width="2"/>
+    <circle cx="395" cy="440" r="10" fill="#16A34A"/><text x="425" y="432" fill="#0F172A" font-weight="700">Feature request, Initech</text>
+    <text x="425" y="464" fill="#526077">Owner: Lee · replied</text>
+  </g>
+</svg>

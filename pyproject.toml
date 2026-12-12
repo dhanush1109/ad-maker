@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ad-maker"
+dynamic = ["version"]
+description = "Draft ads and explainer videos from a project's own facts, then render them from config to MP4."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["video", "ads", "explainer", "marketing", "tts", "playwright", "ffmpeg", "claude"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "edge-tts>=7.0.0",
+    "gTTS>=2.5.0",
+    "numpy>=1.24",
+    "playwright>=1.40.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.86.0"]
+dev = ["pytest>=8", "anthropic>=0.86.0"]
+
+[project.scripts]
+ad-maker = "ad_maker.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "ad_maker.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["ad_maker*"]
+
+[tool.setuptools.package-data]
+ad_maker = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["render: needs Playwright Chromium and ffmpeg (skipped when missing)"]

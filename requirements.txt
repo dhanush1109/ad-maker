@@ -1,5 +1,7 @@
 edge-tts>=7.0.0
 gTTS>=2.5.0
-numpy>=2.0.0
+numpy>=1.24
 playwright>=1.40.0
 PyYAML>=6.0
+# optional, for `ad-maker draft` with Claude:
+# anthropic>=0.86.0

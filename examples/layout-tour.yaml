@@ -1,0 +1,127 @@
+# Every layout once, on a fictional brand. Use it to see what each layout looks like:
+#   ad-maker preview examples/layout-tour.yaml
+# The brand, numbers and screen below are demo content, not claims about a real product.
+name: layout-tour
+
+brand:
+  name: Northstar
+  product: Smart Inbox
+  url: northstar.example
+  tagline: Every customer thread has an owner and a deadline.
+  logo: assets/northstar-logo.svg
+  theme: light
+
+voice:
+  id: en-US-AndrewNeural
+  rate: "+4%"
+
+aspects: [16x9, 9x16, 1x1]
+captions: words
+chrome: minimal
+
+scenes:
+  - id: hook
+    layout: kinetic
+    eyebrow: Monday, 9:04 am
+    lines: ["212 unread threads.", "Nobody owns them."]
+    accent_word: Nobody
+    voiceover: Two hundred and twelve unread threads. Nobody owns them.
+
+  - id: product
+    layout: hero
+    eyebrow: Northstar Smart Inbox
+    title: Every thread gets an owner and a deadline
+    subtitle: Triage, assignment and reminders in one inbox.
+    accent_word: owner
+    image: assets/northstar-inbox.svg
+    voiceover: Smart Inbox gives every thread an owner and a deadline, the moment it lands.
+    items:
+      - { title: Triage, value: Auto, body: Ranked by urgency, tone: accent }
+      - { title: Owner, value: 1 per thread, body: "Named, never shared", tone: success }
+
+  - id: how
+    layout: steps
+    title: How a thread moves
+    voiceover: It triages the thread, assigns the right owner, and reminds them before the reply is due.
+    items:
+      - { title: Triage, body: Urgency and value scored on arrival, badge: Automatic, tone: accent }
+      - { title: Assign, body: Routed to one named teammate }
+      - { title: Remind, body: A nudge before the reply window closes, tone: success }
+
+  - id: plans
+    layout: cards
+    title: Pick the reply window
+    voiceover: Same day is too tight for this one. Next morning is recommended. End of week is a safe backup.
+    highlight: 1
+    items:
+      - { title: Same day, body: Due 6 pm today, stamp: Too tight, tone: danger }
+      - { title: Next morning, body: Due 10 am tomorrow, badge: Recommended, tone: success }
+      - { title: End of week, body: Due Friday 5 pm, badge: Safe, tone: accent }
+
+  - id: schedule
+    layout: timeline
+    title: Worked back from the due time
+    voiceover: Received Monday, owner assigned in minutes, reminder at four, reply sent by five.
+    items:
+      - { title: "Mon 09:04", body: Received, badge: Inbox }
+      - { title: "Mon 09:06", body: Owner assigned, badge: Owner }
+      - { title: "Mon 16:00", body: Reminder, badge: Reminder, tone: warning }
+      - { title: "Mon 17:00", body: Reply sent, badge: Done, tone: success }
+
+  - id: compare
+    layout: split
+    voiceover: Without it, a shared inbox and hope. With it, one owner and one deadline per thread.
+    left:  { badge: With Smart Inbox, title: One owner per thread, bullets: [Named owner, Due time on every thread, Reminder before it slips] }
+    right: { badge: Shared inbox, title: Everyone and no one, bullets: [No owner, No deadline, Silent misses] }
+
+  - id: checklist
+    layout: bullets
+    title: What the owner sees
+    voiceover: Their thread, its due time, and a reminder before it slips.
+    bullets: [Their thread, Its due time, A reminder before it slips]
+    meter:
+      - { label: On time, value: 70, tone: success }
+      - { label: Due soon, value: 20, tone: warning }
+      - { label: Late, value: 10, tone: danger }
+
+  - id: number
+    layout: stat
+    eyebrow: Demo figure
+    stat: { from: "212", value: "0", label: unowned threads, context: "Demo numbers for the layout tour." }
+    voiceover: From two hundred and twelve unowned threads, to zero.
+
+  - id: screen
+    layout: screenshot
+    title: The thread, already assigned
+    image: assets/northstar-inbox.svg
+    focus: [{ x: 0.2, y: 0.15, w: 0.78, h: 0.3 }]
+    callouts:
+      - { x: 0.84, y: 0.23, text: Reply due in 2h }
+    voiceover: Open the inbox and the urgent thread is already assigned, with its reply due in two hours.
+
+  - id: ping
+    layout: chat
+    title: The nudge arrives on time
+    voiceover: An hour before it is due, the owner gets a reminder, and replies.
+    messages:
+      - { from: Northstar, text: "Reminder: Acme Corp reply due in 1h", side: left, channel: Northstar alerts }
+      - { from: Priya, text: "On it, replying now", side: right }
+
+  - id: setup
+    layout: code
+    title: Connect a mailbox
+    subtitle: terminal
+    voiceover: Connecting a mailbox is one command.
+    lines: ["$ northstar connect support@acme.example", "Connected. 212 threads imported, 212 owners assigned."]
+
+  - id: proof
+    layout: quote
+    quote: { text: "Nothing sits unowned anymore. Every thread has a name on it.", author: Demo quote, role: Layout tour }
+    voiceover: Nothing sits unowned anymore.
+
+  - id: end
+    layout: outro
+    title: An owner for every thread
+    cta: { label: Start free, url: northstar.example }
+    bullets: [Auto triage, Named owners, Timed reminders]
+    voiceover: Northstar Smart Inbox. An owner for every thread.
